@@ -350,6 +350,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 8px;
 }
 
 .card-rating {
@@ -394,6 +395,8 @@
 
 .card-price {
   color: var(--primary-default);
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .card-actions {
@@ -487,6 +490,9 @@
 }
 
 /* ==================== RESPONSIVE (MOBILE) ==================== */
+/* Catatan CSS Cascade: karena home.css di-@import di atas .heading-* / .body-* pada main.css,
+   selector 1-class kalah urutan cascade. Pemakaian selector 2-class (.parent .child) menaikkan
+   specificity (0,2,0) agar aturan mobile menang bersih tanpa perlu !important. */
 @media (max-width: 768px) {
   .main-container {
     padding: 24px 20px;
@@ -504,20 +510,20 @@
     gap: 8px;
   }
 
-  .hero-heading {
-    font-size: 20px;
-    line-height: 28px;
+  .hero-content .hero-heading {
+    font-size: 24px;
+    line-height: 1.25;
   }
 
-  .hero-desc {
-    font-size: 13px;
-    line-height: 20px;
+  .hero-content .hero-desc {
+    font-size: 14px;
+    line-height: 1.45;
   }
 
-  .hero-button {
+  .hero-container .hero-button {
     width: 100%;
     padding: 12px 16px;
-    font-size: 13px;
+    font-size: 14px;
     height: auto;
     text-align: center;
   }
@@ -574,9 +580,9 @@
     min-height: auto;
   }
 
-  .card-desc-title {
-    font-size: 15px;
-    line-height: 20px;
+  .card-desc .card-desc-title {
+    font-size: 16px;
+    line-height: 1.25;
   }
 
   .card-desc-content {
@@ -594,13 +600,13 @@
     height: 28px;
   }
 
-  .card-instructor-name {
-    font-size: 12px;
+  .card-instructor .card-instructor-name {
+    font-size: 14px;
   }
 
-  .card-instructor-role,
-  .card-instructor-pt {
-    font-size: 11px;
+  .card-instructor .card-instructor-role,
+  .card-instructor .card-instructor-pt {
+    font-size: 12px;
   }
 
   .card-bottom {
@@ -608,12 +614,21 @@
     min-height: auto;
   }
 
-  .card-rating-text {
-    font-size: 12px;
+  .card-bottom .card-rating {
+    max-width: none;
+    width: auto;
+    min-width: 0;
+    gap: 6px;
   }
 
-  .card-price {
-    font-size: 16px;
+  .card-bottom .card-rating-text {
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .card-bottom .card-price {
+    font-size: 18px;
+    white-space: nowrap;
   }
 
   .card-actions {
@@ -628,9 +643,9 @@
     border-radius: 8px;
   }
 
-  .cta-content-header {
-    font-size: 20px;
-    line-height: 28px;
+  .cta-content .cta-content-header {
+    font-size: 24px;
+    line-height: 1.25;
   }
 
   .cta-form-container {
