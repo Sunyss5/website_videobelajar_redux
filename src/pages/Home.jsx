@@ -4,35 +4,16 @@ import Cta from "../components/Cta";
 import Footer from "../components/Footer";
 import Hero from "../components/Hero";
 import Navbar from "../components/Navbar";
-import useCourses from "../hooks/useCourses";
 
+// Karena data kelas kini dikelola secara global oleh Redux Store,
+// Home.jsx tidak perlu lagi mengambil state dan mengoper 8 props (prop drilling) ke Course.jsx.
 export default function Home() {
-  const {
-    courses,
-    isLoading,
-    isSubmitting,
-    error,
-    fetchCourses,
-    addCourse,
-    editCourse,
-    removeCourse,
-  } = useCourses();
-
   return (
     <>
       <Navbar />
       <main className="main-container">
         <Hero />
-        <Course
-          courses={courses}
-          isLoading={isLoading}
-          isSubmitting={isSubmitting}
-          error={error}
-          onRefresh={fetchCourses}
-          onAddCourse={addCourse}
-          onUpdateCourse={editCourse}
-          onDeleteCourse={removeCourse}
-        />
+        <Course />
         <Cta />
       </main>
       <Footer />

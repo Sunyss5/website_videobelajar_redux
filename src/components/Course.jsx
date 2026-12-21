@@ -1,19 +1,24 @@
 import { useState } from "react";
 import "../assets/styles/main.css";
 import { COURSE_CATEGORIES } from "../data/coursesData";
+import useCourses from "../hooks/useCourses";
 import Card from "./Card";
 import CourseModal from "./CourseModal";
 
-export default function Course({
-  courses,
-  isLoading,
-  isSubmitting,
-  error,
-  onRefresh,
-  onAddCourse,
-  onUpdateCourse,
-  onDeleteCourse,
-}) {
+export default function Course() {
+  // Ambil state global & fungsi CRUD dari Redux Store melalui custom hook useCourses
+  const {
+    courses,
+    isLoading,
+    isSubmitting,
+    error,
+    fetchCourses,
+    addCourse,
+    editCourse,
+    removeCourse,
+    resetError,
+  } = useCourses();
+
   const [activeCategory, setActiveCategory] = useState("Semua Kelas");
   const [searchQuery, setSearchQuery] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -32,25 +37,27 @@ export default function Course({
   });
 
   const handleOpenAdd = () => {
+    resetError();
     setEditingCourse(null);
     setIsModalOpen(true);
   };
 
   const handleOpenEdit = (course) => {
+    resetError();
     setEditingCourse(course);
     setIsModalOpen(true);
   };
 
   const handleDeleteClick = async (course) => {
     if (window.confirm(`Yakin ingin menghapus kelas "${course.title}"?`)) {
-      await onDeleteCourse(course.id);
+      await removeCourse(course.id);
     }
   };
 
   const handleModalSubmit = async (formData) => {
     const result = editingCourse
-      ? await onUpdateCourse(formData)
-      : await onAddCourse(formData);
+      ? await editCourse(formData)
+      : await addCourse(formData);
 
     if (result?.success) {
       setIsModalOpen(false);
@@ -81,7 +88,7 @@ export default function Course({
           <button
             type="button"
             className="btn button-primary-outlined"
-            onClick={onRefresh}
+            onClick={fetchCourses}
             disabled={isLoading || isSubmitting}
           >
             {isLoading ? "Memuat..." : "Muat Ulang"}
@@ -119,7 +126,7 @@ export default function Course({
           <button
             type="button"
             className="btn button-primary-outlined"
-            onClick={onRefresh}
+            onClick={fetchCourses}
             disabled={isLoading}
           >
             Coba Lagi

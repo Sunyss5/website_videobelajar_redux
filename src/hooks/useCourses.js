@@ -1,117 +1,77 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
 import {
-  createCourse,
-  deleteCourse,
-  getCourses,
-  updateCourse,
-} from "../services/api/courseService";
+  addCourse as addCourseThunk,
+  clearError,
+  editCourse as editCourseThunk,
+  fetchCourses as fetchCoursesThunk,
+  removeCourse as removeCourseThunk,
+} from "../store/redux/coursesSlice";
 
-const getErrorMessage = (err, fallback) =>
-  err?.friendlyMessage || err?.message || fallback;
-
+// Custom Hook penghubung komponen React dengan Redux Store (state.courses).
+// Komponen cukup memanggil useCourses() tanpa perlu mengurus detail dispatch & selector berulang kali.
 export default function useCourses() {
-  const [courses, setCourses] = useState([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [error, setError] = useState(null);
+  // useDispatch: untuk mengirim (dispatch) action/thunk ke Redux Store
+  const dispatch = useDispatch();
 
-  // READ awal saat komponen pertama kali mount (aman terhadap StrictMode via flag isActive)
+  // useSelector: untuk membaca data terbaru dari Redux Store (key "courses" di store.js)
+  const {
+    items: courses,
+    isLoading,
+    isSubmitting,
+    error,
+  } = useSelector((state) => state.courses);
+
+  // READ awal otomatis saat komponen pertama kali tampil (mount)
   useEffect(() => {
-    let isActive = true;
-
-    async function loadInitialCourses() {
-      try {
-        const data = await getCourses();
-        if (isActive) {
-          setCourses(data);
-          setError(null);
-        }
-      } catch (err) {
-        if (isActive) {
-          setError(getErrorMessage(err, "Gagal memuat daftar kelas."));
-        }
-      } finally {
-        if (isActive) {
-          setIsLoading(false);
-        }
-      }
-    }
-
-    loadInitialCourses();
-
-    return () => {
-      isActive = false;
-    };
-  }, []);
+    dispatch(fetchCoursesThunk());
+  }, [dispatch]);
 
   // READ manual (dipanggil tombol "Muat Ulang" atau "Coba Lagi")
-  const fetchCourses = useCallback(async () => {
-    setIsLoading(true);
-    setError(null);
-    try {
-      const data = await getCourses();
-      setCourses(data);
-    } catch (err) {
-      setError(getErrorMessage(err, "Gagal memuat daftar kelas."));
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
+  const fetchCourses = useCallback(() => {
+    return dispatch(fetchCoursesThunk());
+  }, [dispatch]);
 
-  // CREATE — kirim ke MockAPI lalu tambahkan hasil server ke state lokal
-  const addCourse = useCallback(async (newCourseData) => {
-    setIsSubmitting(true);
-    setError(null);
-    try {
-      const created = await createCourse(newCourseData);
-      setCourses((prevCourses) => [created, ...prevCourses]);
-      return { success: true, data: created };
-    } catch (err) {
-      const message = getErrorMessage(err, "Gagal menambahkan kelas baru.");
-      setError(message);
-      return { success: false, error: message };
-    } finally {
-      setIsSubmitting(false);
-    }
-  }, []);
+  // CREATE — kirim thunk addCourse ke MockAPI lalu cek apakah statusnya fulfilled
+  const addCourse = useCallback(
+    async (newCourseData) => {
+      const resultAction = await dispatch(addCourseThunk(newCourseData));
+      if (addCourseThunk.fulfilled.match(resultAction)) {
+        return { success: true, data: resultAction.payload };
+      }
+      return { success: false, error: resultAction.payload };
+    },
+    [dispatch]
+  );
 
-  // UPDATE — kirim perubahan ke MockAPI lalu perbarui item yang cocok di state lokal
-  const editCourse = useCallback(async (updatedCourse) => {
-    setIsSubmitting(true);
-    setError(null);
-    try {
-      const saved = await updateCourse(updatedCourse.id, updatedCourse);
-      setCourses((prevCourses) =>
-        prevCourses.map((course) => (course.id === saved.id ? saved : course)),
-      );
-      return { success: true, data: saved };
-    } catch (err) {
-      const message = getErrorMessage(err, "Gagal memperbarui data kelas.");
-      setError(message);
-      return { success: false, error: message };
-    } finally {
-      setIsSubmitting(false);
-    }
-  }, []);
+  // UPDATE — kirim thunk editCourse ke MockAPI lalu cek apakah statusnya fulfilled
+  const editCourse = useCallback(
+    async (updatedCourse) => {
+      const resultAction = await dispatch(editCourseThunk(updatedCourse));
+      if (editCourseThunk.fulfilled.match(resultAction)) {
+        return { success: true, data: resultAction.payload };
+      }
+      return { success: false, error: resultAction.payload };
+    },
+    [dispatch]
+  );
 
-  // DELETE — hapus di MockAPI lalu buang dari state lokal
-  const removeCourse = useCallback(async (courseId) => {
-    setIsSubmitting(true);
-    setError(null);
-    try {
-      await deleteCourse(courseId);
-      setCourses((prevCourses) =>
-        prevCourses.filter((course) => course.id !== courseId),
-      );
-      return { success: true };
-    } catch (err) {
-      const message = getErrorMessage(err, "Gagal menghapus kelas.");
-      setError(message);
-      return { success: false, error: message };
-    } finally {
-      setIsSubmitting(false);
-    }
-  }, []);
+  // DELETE — kirim thunk removeCourse ke MockAPI lalu cek apakah statusnya fulfilled
+  const removeCourse = useCallback(
+    async (courseId) => {
+      const resultAction = await dispatch(removeCourseThunk(courseId));
+      if (removeCourseThunk.fulfilled.match(resultAction)) {
+        return { success: true };
+      }
+      return { success: false, error: resultAction.payload };
+    },
+    [dispatch]
+  );
+
+  // Aksi sinkron untuk membersihkan pesan error di Redux Store
+  const resetError = useCallback(() => {
+    dispatch(clearError());
+  }, [dispatch]);
 
   return {
     courses,
@@ -122,5 +82,6 @@ export default function useCourses() {
     addCourse,
     editCourse,
     removeCourse,
+    resetError,
   };
 }
